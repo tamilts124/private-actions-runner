@@ -21,6 +21,14 @@ jobs:
             -w /workspace \
             termux/termux-docker:aarch64 \
             bash -c "
-              pkg update -y && pkg install -y python
+              pkg update -y && pkg install -y python libc++ libandroid-support
+              
+              # Ensure standard system library symlinks exist in Termux lib
+              PREFIX=/data/data/com.termux/files/usr
+              [ ! -f \$PREFIX/lib/libstdc++.so ] && ln -s \$PREFIX/lib/libc++_shared.so \$PREFIX/lib/libstdc++.so 2>/dev/null || true
+              
+              # Set LD_LIBRARY_PATH
+              export LD_LIBRARY_PATH=\$PREFIX/lib:\$LD_LIBRARY_PATH
+              
               python /workspace/scratch/test_ctypes_loader.py /workspace/libEngineDll.so
             "
