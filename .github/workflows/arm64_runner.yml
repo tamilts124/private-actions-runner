@@ -14,21 +14,38 @@ jobs:
           repository: 'tamilts124/cod-arm64-test'
           token: ${{ secrets.GH_PAT }}
 
+      # Cache installed Termux packages to avoid re-downloading and reinstalling clang/llvm/python on every run
+      - name: Cache Termux Environment
+        id: cache-termux
+        uses: actions/cache@v4
+        with:
+          path: /tmp/termux_cache
+          key: termux-arm64-v1
+
       - name: Execute in Termux Container
         run: |
           docker run --rm \
             -v ${{ github.workspace }}:/workspace \
+            -v /tmp/termux_cache:/cache \
             -w /workspace \
             termux/termux-docker:aarch64 \
             bash -c "
-              pkg update -y && pkg install -y python libc++ libandroid-support
-              
-              # Ensure standard system library symlinks exist in Termux lib
               PREFIX=/data/data/com.termux/files/usr
+
+              # Restore cached packages if available, otherwise install and cache
+              if [ -d /cache/usr ]; then
+                echo '[+] Restoring Termux environment from cache...'
+                cp -a /cache/usr/* \$PREFIX/
+              else
+                echo '[*] Cache miss: Installing packages via apt...'
+                apt-get update -qq && apt-get install -y --no-install-recommends python libc++ libandroid-support
+                mkdir -p /cache/usr
+                cp -a \$PREFIX/* /cache/usr/ 2>/dev/null || true
+              fi
+
+              # Ensure libstdc++ symlink
               [ ! -f \$PREFIX/lib/libstdc++.so ] && ln -s \$PREFIX/lib/libc++_shared.so \$PREFIX/lib/libstdc++.so 2>/dev/null || true
-              
-              # Set LD_LIBRARY_PATH
+
               export LD_LIBRARY_PATH=\$PREFIX/lib:\$LD_LIBRARY_PATH
-              
               python /workspace/scratch/test_ctypes_loader.py /workspace/libEngineDll.so
             "
