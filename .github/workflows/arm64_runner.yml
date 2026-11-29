@@ -20,7 +20,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /tmp/termux_cache
-          key: termux-arm64-v1
+          key: termux-arm64-v2
 
       - name: Execute in Termux Container
         run: |
@@ -38,7 +38,8 @@ jobs:
                 cp -a /cache/usr/* \$PREFIX/
               else
                 echo '[*] Cache miss: Installing packages via apt...'
-                apt-get update -qq && apt-get install -y --no-install-recommends python libc++ libandroid-support
+                apt-get update -qq && apt-get install -y --no-install-recommends python python-pip libc++ libandroid-support
+                pip install --no-cache-dir tabulate || pip install --no-cache-dir tabulate --break-system-packages
                 mkdir -p /cache/usr
                 cp -a \$PREFIX/* /cache/usr/ 2>/dev/null || true
               fi
@@ -47,5 +48,5 @@ jobs:
               [ ! -f \$PREFIX/lib/libstdc++.so ] && ln -s \$PREFIX/lib/libc++_shared.so \$PREFIX/lib/libstdc++.so 2>/dev/null || true
 
               export LD_LIBRARY_PATH=\$PREFIX/lib:\$LD_LIBRARY_PATH
-              python /workspace/scratch/test_ctypes_loader.py /workspace/libEngineDll.so
+              python /workspace/real_cod_gameplay.py
             "
