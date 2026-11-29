@@ -1,0 +1,26 @@
+name: ARM64 Public Runner
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run-test:
+    runs-on: ubuntu-24.04-arm
+
+    steps:
+      - name: Checkout Private Code
+        uses: actions/checkout@v4
+        with:
+          repository: 'tamilts124/cod-arm64-test'
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Execute in Termux Container
+        run: |
+          docker run --rm \
+            -v ${{ github.workspace }}:/workspace \
+            -w /workspace \
+            termux/termux-docker:aarch64 \
+            bash -c "
+              pkg update -y && pkg install -y python
+              python /workspace/scratch/test_ctypes_loader.py /workspace/libEngineDll.so
+            "
