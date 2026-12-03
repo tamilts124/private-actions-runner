@@ -7,9 +7,9 @@ jobs:
   run-gameplay:
     runs-on: ubuntu-latest
     timeout-minutes: 360
-    strategy:
-      matrix:
-        instance: [1, 2]
+    #strategy:
+    #  matrix:
+    #    instance: [1, 2]
 
     steps:
       - name: Checkout Private Automation Repo
@@ -35,13 +35,13 @@ jobs:
         run: |
           python -u claim_fb_account.py
 
-      - name: Execute Gameplay Automation (100 Games)
-        env:
-          FB_LOGIN_HEX: ${{ secrets.FB_LOGIN_HEX }}
-          GAME_COUNT: '100'
-          PYTHONUNBUFFERED: '1'
-        run: |
-          python -u real_gameplay.py --games 100
+      #- name: Execute Gameplay Automation (100 Games)
+      #  env:
+      #    FB_LOGIN_HEX: ${{ secrets.FB_LOGIN_HEX }}
+      #    GAME_COUNT: '100'
+      #    PYTHONUNBUFFERED: '1'
+      #  run: |
+      #    python -u real_gameplay.py --games 100
 
       - name: Post-Gameplay Claim (Free Coins & Crates)
         if: always()
