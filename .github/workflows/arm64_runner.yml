@@ -11,7 +11,7 @@ jobs:
       - name: Checkout Private Code
         uses: actions/checkout@v4
         with:
-          repository: 'tamilts124/cod-arm64-test'
+          repository: 'tamilts124/cod-automation'
           token: ${{ secrets.GH_PAT }}
 
       # Cache installed Termux packages to avoid re-downloading and reinstalling clang/llvm/python on every run
@@ -48,5 +48,5 @@ jobs:
               [ ! -f \$PREFIX/lib/libstdc++.so ] && ln -s \$PREFIX/lib/libc++_shared.so \$PREFIX/lib/libstdc++.so 2>/dev/null || true
 
               export LD_LIBRARY_PATH=\$PREFIX/lib:\$LD_LIBRARY_PATH
-              python /workspace/real_cod_gameplay.py
+              python /workspace/real_cod_gameplay.py --gameplay --heal
             "
