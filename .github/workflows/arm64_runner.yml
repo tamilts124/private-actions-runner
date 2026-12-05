@@ -2,6 +2,11 @@ name: ARM64 Public Runner
 
 on:
   workflow_dispatch:
+    inputs:
+      args:
+        description: 'CLI arguments for real_cod_gameplay.py'
+        required: false
+        default: '--gameplay --heal'
 
 jobs:
   run-test:
@@ -48,5 +53,5 @@ jobs:
               [ ! -f \$PREFIX/lib/libstdc++.so ] && ln -s \$PREFIX/lib/libc++_shared.so \$PREFIX/lib/libstdc++.so 2>/dev/null || true
 
               export LD_LIBRARY_PATH=\$PREFIX/lib:\$LD_LIBRARY_PATH
-              python /workspace/real_cod_gameplay.py --gameplay --heal
+              python /workspace/real_cod_gameplay.py ${{ inputs.args || '--gameplay --heal' }}
             "
