@@ -8,6 +8,10 @@ on:
         required: false
         default: ''
 
+concurrency:
+  group: cod-game-session
+  cancel-in-progress: false
+
 jobs:
   run-test:
     runs-on: ubuntu-24.04-arm
