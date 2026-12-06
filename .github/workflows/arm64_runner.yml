@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       args:
-        description: 'CLI arguments for real_cod_gameplay.py (empty = run all actions)'
+        description: 'CLI arguments for real_cod_gameplay.py'
         required: false
-        default: ''
+        default: '--battle-darkling-count 10'
 
 concurrency:
   group: cod-game-session
@@ -57,5 +57,5 @@ jobs:
               [ ! -f \$PREFIX/lib/libstdc++.so ] && ln -s \$PREFIX/lib/libc++_shared.so \$PREFIX/lib/libstdc++.so 2>/dev/null || true
 
               export LD_LIBRARY_PATH=\$PREFIX/lib:\$LD_LIBRARY_PATH
-              python /workspace/real_cod_gameplay.py ${{ inputs.args }}
+              python /workspace/real_cod_gameplay.py ${{ inputs.args || '--battle-darkling-count 10' }}
             "
