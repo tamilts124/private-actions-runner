@@ -48,5 +48,5 @@ jobs:
               [ ! -f \$PREFIX/lib/libstdc++.so ] && ln -s \$PREFIX/lib/libc++_shared.so \$PREFIX/lib/libstdc++.so 2>/dev/null || true
 
               export LD_LIBRARY_PATH=\$PREFIX/lib:\$LD_LIBRARY_PATH
-              python /workspace/real_cod_gameplay.py --train
+              python /workspace/real_cod_gameplay.py --train-troops
             "
